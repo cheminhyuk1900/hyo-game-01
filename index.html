@@ -3,21 +3,160 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hyo-game-01</title>
-  <style>
-    body {
-      margin: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      background: #111;
-      color: #eee;
-      font-family: sans-serif;
-    }
-  </style>
+  <title>⚾ 숫자 야구 게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <h1>hyo-game-01 — setup OK</h1>
+  <div id="viewport">
+    <main id="stage" class="landscape" aria-label="숫자 야구 게임">
+
+      <!-- 야구장 (홈플레이트 뒤에서 본 시점) -->
+      <div id="field" aria-hidden="true">
+        <svg width="800" height="600" viewBox="0 0 800 600">
+          <path d="M0 330 C120 150 680 150 800 330 L800 600 L0 600 Z" fill="var(--stands)" />
+          <path d="M40 330 C160 180 640 180 760 330 L400 590 Z" fill="var(--grass)" stroke="var(--line)" stroke-width="4" />
+          <polygon points="400,580 600,440 400,300 200,440" fill="var(--dirt)" />
+          <polygon points="400,540 552,440 400,340 248,440" fill="var(--grass2)" />
+          <ellipse cx="400" cy="448" rx="60" ry="22" fill="var(--dirt)" />
+          <path d="M400 580 L40 330 M400 580 L760 330" stroke="var(--line)" stroke-width="4" fill="none" />
+          <rect x="588" y="428" width="20" height="20" rx="4" fill="var(--line)" />
+          <rect x="390" y="290" width="20" height="20" rx="4" fill="var(--line)" />
+          <rect x="192" y="428" width="20" height="20" rx="4" fill="var(--line)" />
+          <rect x="352" y="540" width="28" height="56" rx="4" fill="none" stroke="var(--line)" stroke-width="3" />
+          <rect x="420" y="540" width="28" height="56" rx="4" fill="none" stroke="var(--line)" stroke-width="3" />
+          <polygon points="390,560 410,560 410,572 400,582 390,572" fill="var(--line)" />
+        </svg>
+
+        <!-- 등번호 3번 주자 -->
+        <div id="runner">
+          <div class="runner-bob">
+            <svg width="64" height="80" viewBox="0 0 64 80">
+              <ellipse cx="36" cy="75" rx="17" ry="3.5" fill="#5b4b8a" opacity="0.15" />
+              <g class="dust">
+                <circle cx="12" cy="70" r="4.5" fill="#fbe7d3" />
+                <circle cx="5" cy="66" r="3.2" fill="#fbe7d3" />
+                <circle cx="9" cy="61" r="2.2" fill="#fbe7d3" />
+                <path d="M3 32 H13 M1 40 H11 M5 48 H13" stroke="#5b4b8a" stroke-width="2.5" stroke-linecap="round" opacity="0.5" />
+              </g>
+              <g transform="rotate(10 34 44)">
+                <path d="M30 54 L22 64 L15 65" fill="none" stroke="#5b4b8a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M30 54 L22 64 L15 65" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M39 54 L46 62 L52 58" fill="none" stroke="#5b4b8a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M39 54 L46 62 L52 58" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="14" cy="65" r="4" fill="#5b4b8a" />
+                <circle cx="53" cy="57" r="4" fill="#5b4b8a" />
+                <path d="M25 34 L17 43" fill="none" stroke="#5b4b8a" stroke-width="9" stroke-linecap="round" />
+                <path d="M25 34 L17 43" fill="none" stroke="#9fc3ff" stroke-width="5" stroke-linecap="round" />
+                <path d="M44 33 L51 26" fill="none" stroke="#5b4b8a" stroke-width="9" stroke-linecap="round" />
+                <path d="M44 33 L51 26" fill="none" stroke="#9fc3ff" stroke-width="5" stroke-linecap="round" />
+                <rect x="22" y="27" width="26" height="30" rx="9" fill="#ffffff" stroke="#5b4b8a" stroke-width="2.5" />
+                <text x="35" y="50" text-anchor="middle" font-family="Jua, sans-serif" font-size="20" fill="#ff6f91" stroke="#5b4b8a" stroke-width="0.8">3</text>
+                <circle cx="35" cy="17" r="11" fill="#9fc3ff" stroke="#5b4b8a" stroke-width="2.5" />
+                <path d="M24 19 Q35 24 46 19" fill="none" stroke="#5b4b8a" stroke-width="2" />
+                <ellipse cx="31" cy="11" rx="4" ry="2.5" fill="#ffffff" opacity="0.7" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 투구 연출용 공 -->
+        <div id="pitch-ball"></div>
+        <div id="confetti"></div>
+      </div>
+
+      <!-- 타이틀 -->
+      <header id="title">
+        <svg class="ball-icon" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><use href="#apple-ball" /></svg>
+        <h1>숫자 야구 게임</h1>
+        <svg class="ball-icon" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><use href="#apple-ball" /></svg>
+      </header>
+
+      <button id="mute" type="button" aria-label="효과음 끄기" aria-pressed="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9h4l5-4v14l-5-4H4z" />
+          <path class="wave" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11" />
+          <path class="cross" d="M17 9l5 6M22 9l-5 6" />
+        </svg>
+      </button>
+
+      <!-- 전광판 -->
+      <section id="board" aria-label="전광판">
+        <div class="board-row">
+          <span class="board-label">INNING</span>
+          <ol id="innings" aria-label="이닝"></ol>
+        </div>
+        <div class="board-row">
+          <div class="lamps">
+            <span class="lamp-group">S<span class="lamp s"></span><span class="lamp s"></span></span>
+            <span class="lamp-group">B<span class="lamp b"></span><span class="lamp b"></span><span class="lamp b"></span></span>
+            <span class="lamp-group">O<span class="lamp o"></span></span>
+          </div>
+          <span id="message" role="status" aria-live="polite">PLAY BALL</span>
+        </div>
+      </section>
+
+      <div id="bubble" role="alert" hidden></div>
+
+      <!-- 숫자 패드 (내야) -->
+      <div id="pad" role="group" aria-label="숫자 패드"></div>
+
+      <!-- 입력 3칸 (마운드) -->
+      <div id="slots" aria-label="입력한 숫자">
+        <span class="slot">_</span><span class="slot">_</span><span class="slot">_</span>
+        <button id="undo" type="button" aria-label="한 칸 지우기">&lt;</button>
+      </div>
+
+      <button id="play" type="button">PLAY</button>
+
+      <!-- 기록판 -->
+      <section id="record" aria-label="기록판">
+        <h2>기록판</h2>
+        <ol id="log"></ol>
+        <p id="log-empty">아직 기록이 없어요</p>
+      </section>
+
+      <!-- 모드 -->
+      <div id="modes">
+        <button type="button" class="mode active" aria-pressed="true">봇과 함께</button>
+        <button type="button" class="mode" disabled>2인용 (추후)</button>
+      </div>
+
+      <!-- 결과 -->
+      <div id="result" hidden>
+        <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+          <h2 id="result-title"></h2>
+          <p id="result-answer"></p>
+          <p id="result-detail"></p>
+          <p id="result-best"></p>
+          <button id="again" type="button">다시 하기</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 애플 이모티콘 느낌의 야구공 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="ball-shade" cx="38%" cy="32%" r="70%">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="0.65" stop-color="#f4f0ea" />
+        <stop offset="1" stop-color="#d8d0c4" />
+      </radialGradient>
+      <g id="apple-ball">
+        <circle cx="32" cy="32" r="29" fill="url(#ball-shade)" stroke="#cfc5b6" stroke-width="1.2" />
+        <path d="M17 8 C27 20 27 44 17 56" fill="none" stroke="#e5483d" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M47 8 C37 20 37 44 47 56" fill="none" stroke="#e5483d" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M16 13 l7 -1 M19 19 l7 0 M21 26 l7 1 M21 33 l7 1 M20 40 l7 2 M18 47 l6 3 M48 13 l-7 -1 M45 19 l-7 0 M43 26 l-7 1 M43 33 l-7 1 M44 40 l-7 2 M46 47 l-6 3" fill="none" stroke="#e5483d" stroke-width="2" stroke-linecap="round" />
+        <ellipse cx="25" cy="19" rx="9" ry="5" fill="#ffffff" opacity="0.55" />
+      </g>
+    </defs>
+  </svg>
+
+  <script src="js/game.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

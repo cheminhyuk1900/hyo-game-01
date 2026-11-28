@@ -1,0 +1,10 @@
+{
+  "name": "hyo-game-01",
+  "version": "1.0.0",
+  "description": "숫자야구게임 - 레트로 파스텔 스타일 싱글 플레이 웹게임",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "UNLICENSED"
+}
